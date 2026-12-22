@@ -1,6 +1,6 @@
 <!-- ... existing code ... -->
       <!-- Mode Switcher Pills (Hidden for register/redeem visitors, visible only in admin mode) -->
-      <nav id="top-nav-pills" class="hidden flex items-center bg-cafeBg p-1 rounded-xl border border-cafeBrown/10 text-xs font-bold">
+      <nav id="top-nav-pills" style="display: none;" class="items-center bg-cafeBg p-1 rounded-xl border border-cafeBrown/10 text-xs font-bold">
         <button data-mode="register" class="nav-btn px-2.5 sm:px-3.5 py-1.5 rounded-lg transition-all flex items-center gap-1">
           <i data-lucide="building-2" class="w-3.5 h-3.5"></i>
           <span>تسجيل شركة</span>
@@ -22,9 +22,9 @@
       if (navPills) {
         if (mode === 'admin' || isAdminSession) {
           isAdminSession = true;
-          navPills.classList.remove('hidden');
+          navPills.style.display = 'flex';
         } else {
-          navPills.classList.add('hidden');
+          navPills.style.display = 'none';
         }
       }
 
