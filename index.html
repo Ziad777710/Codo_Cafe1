@@ -1318,31 +1318,28 @@
       setupEventListeners();
       if (window.lucide) lucide.createIcons();
 
+      // Hide loading overlay immediately so the UI is always visible
+      $('loading-overlay').classList.add('hidden');
+      setMode(getModeFromUrl(), false);
+
       try {
         app = initializeApp(firebaseConfig);
         auth = getAuth(app);
         db = getFirestore(app);
         companiesColRef = collection(db, 'artifacts', appId, 'public', 'data', 'companies');
 
-        // Authenticate anonymously against your codo-cafe Firebase project
-        await signInAnonymously(auth);
+        // Start Firestore listener immediately (works if rules are in test mode)
+        startFirestoreListener();
 
+        // Authenticate anonymously in the background
+        await signInAnonymously(auth);
         currentUser = auth.currentUser;
         onAuthStateChanged(auth, (user) => {
           currentUser = user;
         });
-
-        $('loading-overlay').classList.add('hidden');
-        setMode(getModeFromUrl(), false);
-        startFirestoreListener();
       } catch (err) {
         console.error('Initialization error:', err);
-        $('loading-overlay').innerHTML = `
-          <div class="text-center p-6 bg-white rounded-2xl border border-red-200 max-w-md">
-            <p class="text-red-600 font-bold mb-1">تعذر الاتصال بقاعدة البيانات</p>
-            <p class="text-xs text-cafeBrown/70">تأكد من فتح الصفحة داخل بيئة التشغيل الصحيحة.</p>
-          </div>
-        `;
+        showToast(`خطأ اتصال: ${err.code || err.message}`, 'error');
       }
     }
 
