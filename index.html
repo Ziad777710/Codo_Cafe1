@@ -690,6 +690,13 @@
 
     let app, auth, db, companiesColRef;
 
+    // Application State Variables
+    let currentUser = null;
+    let currentMode = 'register';
+    let companies = [];
+    let unsubscribeCompanies = null;
+    let pendingDeleteId = null;
+
     // DOM Helper
     const $ = (id) => document.getElementById(id);
 
@@ -1317,10 +1324,6 @@
         db = getFirestore(app);
         companiesColRef = collection(db, 'artifacts', appId, 'public', 'data', 'companies');
 
-        // RULE 3: Authenticate FIRST before any Firestore query
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          await signInWithCustomToken(auth, __initial_auth_token);
-        } else {
         // Authenticate anonymously against your codo-cafe Firebase project
         await signInAnonymously(auth);
 
