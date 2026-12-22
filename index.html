@@ -147,6 +147,20 @@
               </div>
             </div>
 
+            <div>
+              <label for="company-floor-input" class="block text-sm font-bold text-cafeBrown mb-1.5">رقم الدور <span class="text-red-500">*</span></label>
+              <div class="relative">
+                <i data-lucide="layers" class="w-5 h-5 text-cafeBrown/40 absolute right-3.5 top-1/2 -translate-y-1/2"></i>
+                <input
+                  id="company-floor-input"
+                  type="text"
+                  required
+                  placeholder="مثال: الدور الثالث"
+                  class="w-full pr-11 pl-4 py-3.5 rounded-2xl bg-cafeBg border border-cafeBrown/15 text-cafeBrown font-semibold placeholder:text-cafeBrown/35 focus:outline-none focus:ring-2 focus:ring-cafeCaramel transition"
+                />
+              </div>
+            </div>
+
             <button
               type="submit"
               id="register-submit-btn"
@@ -375,6 +389,7 @@
             <thead class="bg-cafeBg/80 text-cafeBrown/70 text-xs font-extrabold">
               <tr>
                 <th class="px-5 py-3.5">اسم الشركة</th>
+                <th class="px-5 py-3.5 text-center">الدور</th>
                 <th class="px-5 py-3.5 text-center">تم استلام</th>
                 <th class="px-5 py-3.5 text-center">المتبقي</th>
                 <th class="px-5 py-3.5 text-center">إجراءات</th>
@@ -382,7 +397,7 @@
             </thead>
             <tbody id="companies-tbody" class="divide-y divide-cafeBrown/10">
               <tr>
-                <td colspan="4" class="px-5 py-8 text-center text-cafeBrown/50 font-semibold">جاري تحميل البيانات...</td>
+                <td colspan="5" class="px-5 py-8 text-center text-cafeBrown/50 font-semibold">جاري تحميل البيانات...</td>
               </tr>
             </tbody>
           </table>
@@ -567,17 +582,19 @@
       // Update Admin Table
       const tbody = $('companies-tbody');
       if (!companies.length) {
-        tbody.innerHTML = '<tr><td colspan="4" class="px-5 py-8 text-center text-cafeBrown/50 font-semibold">لا توجد شركات مسجلة حتى الآن</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="5" class="px-5 py-8 text-center text-cafeBrown/50 font-semibold">لا توجد شركات مسجلة حتى الآن</td></tr>';
         return;
       }
 
       tbody.innerHTML = companies.map((c) => {
         const rem = Math.max(0, c.remaining ?? 0);
         const used = c.used || 0;
+        const floor = c.floor || '-';
         const badgeColor = rem > 0 ? 'bg-cafeGreen/10 text-cafeGreen' : 'bg-red-100 text-red-700';
         return `
           <tr class="hover:bg-cafeBg/40 transition">
             <td class="px-5 py-3.5 font-extrabold text-cafeBrown">${c.name}</td>
+            <td class="px-5 py-3.5 text-center font-semibold text-cafeBrown/70">${floor}</td>
             <td class="px-5 py-3.5 text-center font-bold text-cafeCaramel">${used}</td>
             <td class="px-5 py-3.5 text-center">
               <span class="px-2.5 py-1 rounded-full text-xs font-extrabold ${badgeColor}">${rem}</span>
@@ -631,8 +648,10 @@
     $('register-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const nameInput = $('company-name-input');
+      const floorInput = $('company-floor-input');
       const name = nameInput.value.trim();
-      if (!name) return;
+      const floor = floorInput.value.trim();
+      if (!name || !floor) return;
 
       const btn = $('register-submit-btn');
       btn.disabled = true;
@@ -642,13 +661,15 @@
         if (!db) throw new Error('قاعدة البيانات غير متصلة');
         await addDoc(collection(db, 'companies'), {
           name,
+          floor,
           total: INITIAL_CREDITS,
           used: 0,
           remaining: INITIAL_CREDITS,
           createdAt: serverTimestamp()
         });
         nameInput.value = '';
-        $('register-success-text').textContent = `شركة "${name}" الآن لديها رصيد ${INITIAL_CREDITS} هوت شوكليت مجاني.`;
+        floorInput.value = '';
+        $('register-success-text').textContent = `شركة "${name}" (${floor}) الآن لديها رصيد ${INITIAL_CREDITS} هوت شوكليت مجاني.`;
         $('register-success-box').classList.remove('hidden');
         showToast('تم تسجيل الشركة بنجاح!');
       } catch (err) {
