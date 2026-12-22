@@ -3,7 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>هدية الهوت شوكليت للشركات | CODO CAFÉ</title>
+  <title>عرض الهوت شوكليت للشركات | CODO CAFÉ</title>
+
+  <!-- Google Fonts: Cairo -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -11,31 +16,25 @@
     tailwind.config = {
       theme: {
         extend: {
+          fontFamily: {
+            cairo: ['Cairo', 'sans-serif'],
+          },
           colors: {
             cafeBg: '#FAF6F0',
             cafeBrown: '#3E2723',
             cafeDark: '#261714',
             cafeCaramel: '#C87D55',
-            cafeCream: '#EFE6DC',
-            cafeGreen: '#1E6B52',
-          },
-          fontFamily: {
-            cairo: ['Cairo', 'sans-serif'],
+            cafeGreen: '#2E7D32',
           },
         },
       },
     };
   </script>
 
-  <!-- Google Fonts: Cairo -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
 
-  <!-- QRCode.js for generating downloadable QR codes -->
+  <!-- QRCode Generator -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
   <style>
@@ -43,46 +42,37 @@
       font-family: 'Cairo', sans-serif;
       background-color: #FAF6F0;
       color: #3E2723;
+      background-image:
+        radial-gradient(at 0% 0%, rgba(200, 125, 85, 0.08) 0px, transparent 50%),
+        radial-gradient(at 100% 100%, rgba(62, 39, 35, 0.06) 0px, transparent 50%);
     }
     .glass-card {
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(10px);
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
       border: 1px solid rgba(62, 39, 35, 0.08);
-    }
-    .toast-enter {
-      animation: slideDown 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-    @keyframes slideDown {
-      from { opacity: 0; transform: translate(-50%, -20px); }
-      to { opacity: 1; transform: translate(-50%, 0); }
-    }
-    .qr-box canvas, .qr-box img {
-      margin: 0 auto;
-      border-radius: 12px;
     }
   </style>
 </head>
 <body class="min-h-screen flex flex-col justify-between selection:bg-cafeCaramel selection:text-white">
 
-  <!-- Toast Notification Container (No alert()) -->
+  <!-- Toast Notification Container -->
   <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 w-[92%] max-w-md pointer-events-none"></div>
 
   <!-- Top Navigation Bar -->
-  <header class="w-full border-b border-cafeBrown/10 bg-white/70 backdrop-blur-md sticky top-0 z-40">
-    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
-      <!-- Brand Logo -->
+  <header class="w-full border-b border-cafeBrown/10 bg-white/75 backdrop-blur-md sticky top-0 z-40">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
       <div class="flex items-center gap-2.5">
-        <div class="w-10 h-10 rounded-xl bg-cafeBrown text-cafeBg flex items-center justify-center shadow-sm">
+        <div class="w-10 h-10 rounded-xl bg-cafeBrown text-cafeBg flex items-center justify-center shadow-md">
           <i data-lucide="coffee" class="w-5 h-5"></i>
         </div>
         <div class="leading-tight">
-          <h1 class="font-black text-base sm:text-lg tracking-tight text-cafeBrown">CODO CAFÉ</h1>
-          <p class="text-[11px] font-semibold text-cafeCaramel">By Codo Learn</p>
+          <h1 class="font-black text-cafeBrown text-lg tracking-tight">CODO CAFÉ</h1>
+          <p class="text-[11px] font-bold text-cafeCaramel">By Codo Learn</p>
         </div>
       </div>
 
-      <!-- Mode Switcher Pills (Hidden for register/redeem visitors, visible only in admin mode) -->
-      <nav id="top-nav-pills" style="display: none;" class="items-center bg-cafeBg p-1 rounded-xl border border-cafeBrown/10 text-xs font-bold">
+      <!-- Mode Switcher Pills (Hidden for register/redeem visitors, visible ONLY in ?mode=admin) -->
+      <nav id="top-nav-pills" style="display: none;" class="items-center bg-cafeBg p-1 rounded-xl border border-cafeBrown/10 text-xs sm:text-sm font-bold">
         <button data-mode="register" class="nav-btn px-2.5 sm:px-3.5 py-1.5 rounded-lg transition-all flex items-center gap-1">
           <i data-lucide="building-2" class="w-3.5 h-3.5"></i>
           <span>تسجيل شركة</span>
@@ -103,109 +93,173 @@
   <main class="flex-1 w-full max-w-5xl mx-auto px-4 py-6 sm:py-10">
 
     <!-- ================= 1. REGISTER MODE (QR #1) ================= -->
-    <section id="view-register" class="hidden max-w-lg mx-auto">
-      <div class="glass-card rounded-3xl p-6 sm:p-8 shadow-xl shadow-cafeBrown/5">
-        <div class="text-center mb-6">
-          <div class="inline-flex items-center gap-1.5 bg-cafeCaramel/15 text-cafeCaramel px-3 py-1 rounded-full text-xs font-bold mb-3">
-            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-            <span>هدية خاصة للشركات المجاورة</span>
-          </div>
-          <h2 class="text-2xl sm:text-3xl font-black text-cafeBrown mb-2">سجّل شركتك في Codo Café</h2>
-          <p class="text-sm text-cafeBrown/70 leading-relaxed">
-            أضف اسم شركتك الآن واحصل على <strong class="text-cafeBrown font-extrabold">رصيد 3 هوت شوكليت مجاني</strong> لموظفي شركتك.
-          </p>
-        </div>
-
-        <form id="register-form" class="space-y-4">
-          <div>
-            <label for="company-name-input" class="block text-sm font-bold text-cafeBrown mb-1.5">اسم الشركة</label>
-            <div class="relative">
-              <i data-lucide="building-2" class="w-5 h-5 text-cafeBrown/40 absolute right-3.5 top-1/2 -translate-y-1/2"></i>
-              <input
-                id="company-name-input"
-                type="text"
-                required
-                placeholder="مثال: شركة النور للتقنية"
-                class="w-full pr-11 pl-4 py-3.5 rounded-2xl bg-cafeBg border border-cafeBrown/15 text-cafeBrown font-semibold placeholder:text-cafeBrown/35 focus:outline-none focus:ring-2 focus:ring-cafeCaramel transition"
-              />
+    <section id="view-register" class="max-w-lg mx-auto">
+      <div class="glass-card rounded-3xl overflow-hidden shadow-xl shadow-cafeBrown/5">
+        <div class="p-6 sm:p-8 bg-gradient-to-b from-[#F4ECE4] via-[#FAF6F0]/60 to-white">
+          <div class="text-center mb-6">
+            <span class="inline-block bg-cafeBrown text-cafeBg text-[11px] font-extrabold tracking-wide px-4 py-1 rounded-full mb-3 shadow-sm">
+              CODO CAFÉ • HOT CHOCOLATE
+            </span>
+            <div class="flex justify-center mb-3">
+              <svg viewBox="0 0 180 180" class="w-32 h-32 drop-shadow-md" xmlns="http://www.w3.org/2000/svg" aria-label="Hot Chocolate Cup">
+                <path d="M76 42 C72 30, 82 22, 76 12" stroke="#D8CCC2" stroke-width="5" stroke-linecap="round" fill="none"/>
+                <path d="M96 38 C92 26, 102 18, 96 8" stroke="#C3B2A3" stroke-width="5" stroke-linecap="round" fill="none"/>
+                <path d="M114 44 C110 34, 118 26, 114 18" stroke="#E0D6CE" stroke-width="4" stroke-linecap="round" fill="none"/>
+                <ellipse cx="90" cy="150" rx="52" ry="12" fill="#7C5E48"/>
+                <ellipse cx="90" cy="147" rx="46" ry="9" fill="#9A785F"/>
+                <rect x="48" y="138" width="22" height="10" rx="3" fill="#4A2E20"/>
+                <path d="M128 84 C150 84, 150 124, 124 124" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round" fill="none"/>
+                <path d="M128 84 C150 84, 150 124, 124 124" stroke="#EAE2D8" stroke-width="3" stroke-linecap="round" fill="none"/>
+                <path d="M52 72 L128 72 L121 135 C120 144, 112 149, 103 149 L77 149 C68 149, 60 144, 59 135 Z" fill="#FFFFFF" stroke="#EDE5DC" stroke-width="2"/>
+                <g transform="translate(80, 106) rotate(45)">
+                  <rect x="0" y="0" width="7" height="7" rx="1" fill="#3E2723"/>
+                  <rect x="9" y="0" width="7" height="7" rx="1" fill="#C87D55"/>
+                  <rect x="0" y="9" width="7" height="7" rx="1" fill="#8D6E63"/>
+                  <rect x="9" y="9" width="7" height="7" rx="1" fill="#3E2723"/>
+                </g>
+                <ellipse cx="90" cy="72" rx="38" ry="12" fill="#3B2118"/>
+                <rect x="64" y="61" width="14" height="11" rx="3.5" transform="rotate(-10 71 66)" fill="#FFF7F0" stroke="#F0DDD0" stroke-width="1"/>
+                <rect x="81" y="59" width="15" height="12" rx="3.5" transform="rotate(8 88 65)" fill="#FFEFF2" stroke="#F0D0D8" stroke-width="1"/>
+                <rect x="98" y="61" width="14" height="11" rx="3.5" transform="rotate(14 105 66)" fill="#FFF7F0" stroke="#F0DDD0" stroke-width="1"/>
+                <rect x="74" y="66" width="13" height="10" rx="3" fill="#FFFDFB"/>
+                <path d="M56 75 Q78 86 104 76 T122 86" stroke="#2B160F" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+                <path d="M114 78 L114 96" stroke="#2B160F" stroke-width="4" stroke-linecap="round"/>
+              </svg>
             </div>
+            <h2 class="text-2xl sm:text-3xl font-black text-cafeBrown mb-2">سجّل شركتك في Codo Café</h2>
+            <p class="text-sm text-cafeBrown/70 leading-relaxed">
+              أضف اسم شركتك الآن واحصل على <strong class="text-cafeBrown font-extrabold">رصيد 3 هوت شوكليت مجاني</strong> لموظفي شركتك.
+            </p>
           </div>
 
-          <button
-            type="submit"
-            id="register-submit-btn"
-            class="w-full py-3.5 rounded-2xl bg-cafeBrown hover:bg-cafeDark text-cafeBg font-extrabold text-base shadow-lg shadow-cafeBrown/20 active:scale-[0.98] transition flex items-center justify-center gap-2"
-          >
-            <i data-lucide="check-circle-2" class="w-5 h-5"></i>
-            <span>تسجيل الشركة وتفعيل 3 هوت شوكليت</span>
-          </button>
-        </form>
+          <form id="register-form" class="space-y-4">
+            <div>
+              <label for="company-name-input" class="block text-sm font-bold text-cafeBrown mb-1.5">اسم الشركة <span class="text-red-500">*</span></label>
+              <div class="relative">
+                <i data-lucide="building-2" class="w-5 h-5 text-cafeBrown/40 absolute right-3.5 top-1/2 -translate-y-1/2"></i>
+                <input
+                  id="company-name-input"
+                  type="text"
+                  required
+                  placeholder="مثال: شركة النور للتقنية"
+                  class="w-full pr-11 pl-4 py-3.5 rounded-2xl bg-cafeBg border border-cafeBrown/15 text-cafeBrown font-semibold placeholder:text-cafeBrown/35 focus:outline-none focus:ring-2 focus:ring-cafeCaramel transition"
+                />
+              </div>
+            </div>
 
-        <!-- Registration Success Box -->
-        <div id="register-success-box" class="hidden mt-6 p-5 rounded-2xl bg-cafeGreen/10 border border-cafeGreen/20 text-center">
-          <div class="w-12 h-12 rounded-full bg-cafeGreen text-white flex items-center justify-center mx-auto mb-2.5">
-            <i data-lucide="party-popper" class="w-6 h-6"></i>
+            <button
+              type="submit"
+              id="register-submit-btn"
+              class="w-full py-3.5 rounded-2xl bg-cafeBrown hover:bg-cafeDark text-cafeBg font-extrabold text-base shadow-lg shadow-cafeBrown/20 active:scale-[0.98] transition flex items-center justify-center gap-2"
+            >
+              <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+              <span>تسجيل الشركة</span>
+            </button>
+          </form>
+
+          <!-- Registration Success Box -->
+          <div id="register-success-box" class="hidden mt-6 p-5 rounded-2xl bg-cafeGreen/10 border border-cafeGreen/20 text-center">
+            <div class="w-12 h-12 rounded-full bg-cafeGreen text-white flex items-center justify-center mx-auto mb-2.5">
+              <i data-lucide="party-popper" class="w-6 h-6"></i>
+            </div>
+            <h3 class="font-black text-cafeGreen text-lg">تم تسجيل شركتك بنجاح!</h3>
+            <p id="register-success-text" class="text-sm text-cafeBrown/80 mt-1 font-semibold"></p>
+            <p class="text-xs text-cafeBrown/60 mt-2">تقدروا الآن تمسحوا كود الاستلام (QR #2) في الكافيه لصرف المشروبات.</p>
           </div>
-          <h3 class="font-black text-cafeGreen text-lg">تم تسجيل شركتك بنجاح!</h3>
-          <p id="register-success-text" class="text-sm text-cafeBrown/80 mt-1 font-semibold"></p>
-          <p class="text-xs text-cafeBrown/60 mt-2">تقدروا الآن تمسحوا كود الاستلام (QR #2) في الكافيه لصرف المشروبات.</p>
+        </div>
+        <!-- Card Footer -->
+        <div class="bg-[#F8F3EC] border-t border-cafeBrown/10 py-3.5 px-4 text-center text-xs sm:text-sm font-semibold text-cafeBrown/80 flex items-center justify-center gap-1.5" dir="ltr">
+          <i data-lucide="sparkles" class="w-4 h-4 text-cafeCaramel"></i>
+          <span>Ask about <strong class="font-black text-cafeBrown">Sahlab</strong> &amp; <strong class="font-black text-cafeBrown">Karak tea</strong></span>
         </div>
       </div>
     </section>
 
     <!-- ================= 2. REDEEM MODE (QR #2) ================= -->
     <section id="view-redeem" class="hidden max-w-lg mx-auto">
-      <div class="glass-card rounded-3xl p-6 sm:p-8 shadow-xl shadow-cafeBrown/5">
-        <div class="text-center mb-6">
-          <div class="inline-flex items-center gap-1.5 bg-cafeGreen/15 text-cafeGreen px-3 py-1 rounded-full text-xs font-bold mb-3">
-            <i data-lucide="gift" class="w-3.5 h-3.5"></i>
-            <span>صرف الهدية الفوري</span>
+      <div class="glass-card rounded-3xl overflow-hidden shadow-xl shadow-cafeBrown/5">
+        <div class="p-6 sm:p-8 bg-gradient-to-b from-[#F4ECE4] via-[#FAF6F0]/60 to-white">
+          <div class="text-center mb-6">
+            <span class="inline-block bg-cafeBrown text-cafeBg text-[11px] font-extrabold tracking-wide px-4 py-1 rounded-full mb-3 shadow-sm">
+              CODO CAFÉ • HOT CHOCOLATE
+            </span>
+            <div class="flex justify-center mb-3">
+              <svg viewBox="0 0 180 180" class="w-32 h-32 drop-shadow-md" xmlns="http://www.w3.org/2000/svg" aria-label="Hot Chocolate Cup">
+                <path d="M76 42 C72 30, 82 22, 76 12" stroke="#D8CCC2" stroke-width="5" stroke-linecap="round" fill="none"/>
+                <path d="M96 38 C92 26, 102 18, 96 8" stroke="#C3B2A3" stroke-width="5" stroke-linecap="round" fill="none"/>
+                <path d="M114 44 C110 34, 118 26, 114 18" stroke="#E0D6CE" stroke-width="4" stroke-linecap="round" fill="none"/>
+                <ellipse cx="90" cy="150" rx="52" ry="12" fill="#7C5E48"/>
+                <ellipse cx="90" cy="147" rx="46" ry="9" fill="#9A785F"/>
+                <rect x="48" y="138" width="22" height="10" rx="3" fill="#4A2E20"/>
+                <path d="M128 84 C150 84, 150 124, 124 124" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round" fill="none"/>
+                <path d="M128 84 C150 84, 150 124, 124 124" stroke="#EAE2D8" stroke-width="3" stroke-linecap="round" fill="none"/>
+                <path d="M52 72 L128 72 L121 135 C120 144, 112 149, 103 149 L77 149 C68 149, 60 144, 59 135 Z" fill="#FFFFFF" stroke="#EDE5DC" stroke-width="2"/>
+                <g transform="translate(80, 106) rotate(45)">
+                  <rect x="0" y="0" width="7" height="7" rx="1" fill="#3E2723"/>
+                  <rect x="9" y="0" width="7" height="7" rx="1" fill="#C87D55"/>
+                  <rect x="0" y="9" width="7" height="7" rx="1" fill="#8D6E63"/>
+                  <rect x="9" y="9" width="7" height="7" rx="1" fill="#3E2723"/>
+                </g>
+                <ellipse cx="90" cy="72" rx="38" ry="12" fill="#3B2118"/>
+                <rect x="64" y="61" width="14" height="11" rx="3.5" transform="rotate(-10 71 66)" fill="#FFF7F0" stroke="#F0DDD0" stroke-width="1"/>
+                <rect x="81" y="59" width="15" height="12" rx="3.5" transform="rotate(8 88 65)" fill="#FFEFF2" stroke="#F0D0D8" stroke-width="1"/>
+                <rect x="98" y="61" width="14" height="11" rx="3.5" transform="rotate(14 105 66)" fill="#FFF7F0" stroke="#F0DDD0" stroke-width="1"/>
+                <rect x="74" y="66" width="13" height="10" rx="3" fill="#FFFDFB"/>
+                <path d="M56 75 Q78 86 104 76 T122 86" stroke="#2B160F" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+                <path d="M114 78 L114 96" stroke="#2B160F" stroke-width="4" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-black text-cafeBrown mb-2">استلام الهوت شوكليت</h2>
+            <p class="text-sm text-cafeBrown/70">اختار اسم شركتك لتأكيد استلام كوباية هدية من رصيدكم</p>
           </div>
-          <h2 class="text-2xl sm:text-3xl font-black text-cafeBrown mb-2">استلام هدية الهوت شوكليت</h2>
-          <p class="text-sm text-cafeBrown/70">اختر شركتك من القائمة، واضغط استلام ليتم خصم كوب واحد من رصيدكم لحظياً.</p>
-        </div>
 
-        <div class="space-y-4">
-          <div>
-            <label for="redeem-company-select" class="block text-sm font-bold text-cafeBrown mb-1.5">اختر شركتك</label>
-            <select
-              id="redeem-company-select"
-              class="w-full px-4 py-3.5 rounded-2xl bg-cafeBg border border-cafeBrown/15 text-cafeBrown font-bold focus:outline-none focus:ring-2 focus:ring-cafeCaramel transition"
-            >
-              <option value="">-- جاري تحميل الشركات --</option>
-            </select>
-          </div>
-
-          <!-- Selected Company Status Card -->
-          <div id="redeem-status-card" class="hidden p-4 rounded-2xl bg-cafeBg border border-cafeBrown/10 flex items-center justify-between">
+          <div class="space-y-4">
             <div>
-              <p class="text-xs font-bold text-cafeBrown/60">الرصيد المتبقي للشركة</p>
-              <p id="redeem-selected-name" class="font-extrabold text-cafeBrown text-base"></p>
+              <label for="redeem-company-select" class="block text-sm font-bold text-cafeBrown mb-1.5">اختار شركتك من القائمة <span class="text-red-500">*</span></label>
+              <select
+                id="redeem-company-select"
+                class="w-full px-4 py-3.5 rounded-2xl bg-cafeBg border border-cafeBrown/15 text-cafeBrown font-bold focus:outline-none focus:ring-2 focus:ring-cafeCaramel transition"
+              >
+                <option value="">-- جاري تحميل الشركات --</option>
+              </select>
             </div>
-            <div class="text-center px-4 py-2 rounded-xl bg-white border border-cafeBrown/10">
-              <span id="redeem-remaining-count" class="block text-2xl font-black text-cafeGreen leading-none">0</span>
-              <span class="text-[11px] font-bold text-cafeBrown/60">كوب متبقي</span>
+
+            <!-- Selected Company Status Card -->
+            <div id="redeem-status-card" class="hidden p-4 rounded-2xl bg-cafeBg border border-cafeBrown/10 flex items-center justify-between">
+              <div>
+                <p class="text-xs font-bold text-cafeBrown/60">الرصيد المتبقي للشركة</p>
+                <p id="redeem-selected-name" class="font-extrabold text-cafeBrown text-base"></p>
+              </div>
+              <div class="text-center px-4 py-2 rounded-xl bg-white border border-cafeBrown/10">
+                <span id="redeem-remaining-count" class="block text-2xl font-black text-cafeGreen leading-none">0</span>
+                <span class="text-[11px] font-bold text-cafeBrown/60">كوب متبقي</span>
+              </div>
             </div>
+
+            <button
+              id="redeem-btn"
+              disabled
+              class="w-full py-4 rounded-2xl bg-cafeCaramel hover:bg-cafeBrown disabled:bg-cafeBrown/20 disabled:cursor-not-allowed text-white font-extrabold text-base shadow-lg shadow-cafeCaramel/25 active:scale-[0.98] transition flex items-center justify-center gap-2"
+            >
+              <i data-lucide="coffee" class="w-5 h-5"></i>
+              <span>تأكيد استلام 1 هوت شوكليت</span>
+            </button>
           </div>
 
-          <button
-            id="redeem-btn"
-            disabled
-            class="w-full py-4 rounded-2xl bg-cafeCaramel hover:bg-cafeBrown disabled:bg-cafeBrown/20 disabled:cursor-not-allowed text-white font-extrabold text-base shadow-lg shadow-cafeCaramel/25 active:scale-[0.98] transition flex items-center justify-center gap-2"
-          >
-            <i data-lucide="coffee" class="w-5 h-5"></i>
-            <span>استلام 1 هوت شوكليت الآن</span>
-          </button>
+          <!-- Redeem Success Box -->
+          <div id="redeem-success-box" class="hidden mt-6 p-5 rounded-2xl bg-cafeGreen/10 border border-cafeGreen/20 text-center">
+            <div class="w-12 h-12 rounded-full bg-cafeGreen text-white flex items-center justify-center mx-auto mb-2.5">
+              <i data-lucide="check" class="w-6 h-6"></i>
+            </div>
+            <h3 class="font-black text-cafeGreen text-lg">ألف هنا! تم تأكيد الاستلام ☕</h3>
+            <p id="redeem-success-text" class="text-sm text-cafeBrown/80 mt-1 font-bold"></p>
+            <p class="text-xs text-cafeBrown/60 mt-2">اعرض الشاشة للباريستا لاستلام مشروبك.</p>
+          </div>
         </div>
-
-        <!-- Redeem Success Box -->
-        <div id="redeem-success-box" class="hidden mt-6 p-5 rounded-2xl bg-cafeGreen/10 border border-cafeGreen/20 text-center">
-          <div class="w-12 h-12 rounded-full bg-cafeGreen text-white flex items-center justify-center mx-auto mb-2.5">
-            <i data-lucide="check" class="w-6 h-6"></i>
-          </div>
-          <h3 class="font-black text-cafeGreen text-lg">ألف هنا! تم تأكيد الاستلام ☕</h3>
-          <p id="redeem-success-text" class="text-sm text-cafeBrown/80 mt-1 font-bold"></p>
-          <p class="text-xs text-cafeBrown/60 mt-2">اعرض الشاشة للباريستا لاستلام مشروبك.</p>
+        <!-- Card Footer -->
+        <div class="bg-[#F8F3EC] border-t border-cafeBrown/10 py-3.5 px-4 text-center text-xs sm:text-sm font-semibold text-cafeBrown/80 flex items-center justify-center gap-1.5" dir="ltr">
+          <i data-lucide="sparkles" class="w-4 h-4 text-cafeCaramel"></i>
+          <span>Ask about <strong class="font-black text-cafeBrown">Sahlab</strong> &amp; <strong class="font-black text-cafeBrown">Karak tea</strong></span>
         </div>
       </div>
     </section>
@@ -219,96 +273,84 @@
             <p class="text-xs font-bold text-cafeBrown/60">الشركات المسجلة</p>
             <p id="stat-companies" class="text-3xl font-black text-cafeBrown mt-1">0</p>
           </div>
-          <div class="w-12 h-12 rounded-xl bg-cafeBg flex items-center justify-center text-cafeBrown">
+          <div class="w-12 h-12 rounded-2xl bg-cafeBrown/5 text-cafeBrown flex items-center justify-center">
             <i data-lucide="building-2" class="w-6 h-6"></i>
           </div>
         </div>
+
         <div class="glass-card rounded-2xl p-5 flex items-center justify-between">
           <div>
             <p class="text-xs font-bold text-cafeBrown/60">إجمالي ما تم استلامه</p>
             <p id="stat-redeemed" class="text-3xl font-black text-cafeCaramel mt-1">0</p>
           </div>
-          <div class="w-12 h-12 rounded-xl bg-cafeCaramel/10 flex items-center justify-center text-cafeCaramel">
+          <div class="w-12 h-12 rounded-2xl bg-cafeCaramel/10 text-cafeCaramel flex items-center justify-center">
             <i data-lucide="coffee" class="w-6 h-6"></i>
           </div>
         </div>
+
         <div class="glass-card rounded-2xl p-5 flex items-center justify-between">
           <div>
             <p class="text-xs font-bold text-cafeBrown/60">الرصيد المتبقي الكلي</p>
             <p id="stat-remaining" class="text-3xl font-black text-cafeGreen mt-1">0</p>
           </div>
-          <div class="w-12 h-12 rounded-xl bg-cafeGreen/10 flex items-center justify-center text-cafeGreen">
+          <div class="w-12 h-12 rounded-2xl bg-cafeGreen/10 text-cafeGreen flex items-center justify-center">
             <i data-lucide="gift" class="w-6 h-6"></i>
           </div>
         </div>
       </div>
 
-      <!-- Live Base URL Config for QR Generation -->
-      <div class="glass-card rounded-2xl p-4 sm:p-5">
-        <label for="base-url-input" class="block text-xs font-bold text-cafeBrown mb-2 flex items-center gap-1.5">
-          <i data-lucide="link" class="w-3.5 h-3.5 text-cafeCaramel"></i>
-          <span>رابط الموقع الفعلي (Live URL) لتوليد الـ QR:</span>
-        </label>
-        <div class="flex flex-col sm:flex-row gap-2">
-          <input
-            id="base-url-input"
-            type="url"
-            dir="ltr"
-            placeholder="https://ziad777710.github.io/Codo_Cafe1/"
-            class="flex-1 px-3.5 py-2.5 rounded-xl bg-cafeBg border border-cafeBrown/15 text-sm font-semibold text-cafeBrown focus:outline-none focus:ring-2 focus:ring-cafeCaramel"
-          />
-          <button
-            id="refresh-qr-btn"
-            class="px-5 py-2.5 rounded-xl bg-cafeBrown text-cafeBg text-sm font-bold hover:bg-cafeDark transition flex items-center justify-center gap-1.5"
-          >
-            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
-            <span>تحديث الـ QR</span>
-          </button>
+      <!-- Base URL Configuration Bar -->
+      <div class="glass-card rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+        <div class="flex items-center gap-2 text-sm font-bold text-cafeBrown whitespace-nowrap">
+          <i data-lucide="link" class="w-4 h-4 text-cafeCaramel"></i>
+          <span>رابط الموقع الفعلي لتوليد الـ QR:</span>
         </div>
+        <input
+          id="base-url-input"
+          type="url"
+          placeholder="https://ziad777710.github.io/Codo_Cafe1/"
+          class="flex-1 px-3.5 py-2 rounded-xl bg-cafeBg border border-cafeBrown/15 text-xs sm:text-sm font-semibold text-cafeBrown focus:outline-none focus:ring-2 focus:ring-cafeCaramel"
+        />
+        <button id="refresh-qr-btn" class="px-4 py-2 rounded-xl bg-cafeBrown text-cafeBg text-xs sm:text-sm font-bold hover:bg-cafeDark transition flex items-center justify-center gap-1.5">
+          <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+          <span>تحديث الـ QR</span>
+        </button>
       </div>
 
-      <!-- Two QR Codes Grid -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-        <!-- QR #1: Register -->
-        <div class="glass-card rounded-3xl p-6 text-center shadow-sm">
-          <span class="inline-block bg-cafeCaramel/15 text-cafeCaramel text-xs font-extrabold px-3 py-1 rounded-full mb-2">
-            QR #1 • تسجيل الشركات الجديدة
-          </span>
-          <h3 class="font-black text-xl text-cafeBrown mb-1">سجّل شركتك في Codo Café</h3>
-          <p class="text-xs text-cafeBrown/65 mb-4">الشركات تمسح الكود ده لإضافة اسمها والفوز برصيد 3 هوت شوكليت</p>
-          <div class="bg-white p-4 rounded-2xl border border-cafeBrown/10 inline-block mb-4 shadow-inner">
-            <div id="qr-register-box" class="qr-box"></div>
-          </div>
-          <p id="qr-register-url" dir="ltr" class="text-[11px] text-cafeBrown/50 font-mono break-all mb-4"></p>
-          <div class="flex gap-2">
+      <!-- QR Codes Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- QR #1 Register -->
+        <div class="glass-card rounded-3xl p-6 text-center flex flex-col items-center">
+          <span class="px-3 py-1 rounded-full bg-cafeBrown/5 text-cafeBrown text-xs font-extrabold mb-3">QR #1 • تسجيل الشركات الجديدة</span>
+          <h3 class="text-lg font-black text-cafeBrown mb-1">سجّل شركتك في Codo Café</h3>
+          <p class="text-xs text-cafeBrown/65 mb-4">الشركات تمسح الكود ده لإضافة اسمها والحصول على رصيد 3 هوت شوكليت</p>
+          <div id="qr-register-box" class="p-4 bg-white rounded-2xl border border-cafeBrown/10 shadow-sm mb-3"></div>
+          <p id="qr-register-url" class="text-[11px] font-mono text-cafeBrown/60 break-all mb-4" dir="ltr"></p>
+          <div class="flex items-center gap-2 w-full">
             <button id="download-qr-register" class="flex-1 py-2.5 rounded-xl bg-cafeBrown text-cafeBg text-xs font-bold hover:bg-cafeDark transition flex items-center justify-center gap-1.5">
               <i data-lucide="download" class="w-4 h-4"></i>
               <span>تحميل QR</span>
             </button>
-            <button id="copy-url-register" class="flex-1 py-2.5 rounded-xl bg-cafeBg text-cafeBrown border border-cafeBrown/15 text-xs font-bold hover:bg-cafeCream transition flex items-center justify-center gap-1.5">
+            <button id="copy-url-register" class="flex-1 py-2.5 rounded-xl bg-cafeBg text-cafeBrown border border-cafeBrown/15 text-xs font-bold hover:bg-cafeBrown/5 transition flex items-center justify-center gap-1.5">
               <i data-lucide="copy" class="w-4 h-4"></i>
               <span>نسخ الرابط</span>
             </button>
           </div>
         </div>
 
-        <!-- QR #2: Redeem -->
-        <div class="glass-card rounded-3xl p-6 text-center shadow-sm">
-          <span class="inline-block bg-cafeGreen/15 text-cafeGreen text-xs font-extrabold px-3 py-1 rounded-full mb-2">
-            QR #2 • استلام هدية الهوت شوكليت
-          </span>
-          <h3 class="font-black text-xl text-cafeBrown mb-1">استلام هدية الهوت شوكليت</h3>
+        <!-- QR #2 Redeem -->
+        <div class="glass-card rounded-3xl p-6 text-center flex flex-col items-center">
+          <span class="px-3 py-1 rounded-full bg-cafeCaramel/10 text-cafeCaramel text-xs font-extrabold mb-3">QR #2 • استلام الهوت شوكليت</span>
+          <h3 class="text-lg font-black text-cafeBrown mb-1">استلام هدية الهوت شوكليت</h3>
           <p class="text-xs text-cafeBrown/65 mb-4">الموظف يمسح الكود ده، يختار شركته، ويخصم 1 من رصيدهم لحظياً</p>
-          <div class="bg-white p-4 rounded-2xl border border-cafeBrown/10 inline-block mb-4 shadow-inner">
-            <div id="qr-redeem-box" class="qr-box"></div>
-          </div>
-          <p id="qr-redeem-url" dir="ltr" class="text-[11px] text-cafeBrown/50 font-mono break-all mb-4"></p>
-          <div class="flex gap-2">
-            <button id="download-qr-redeem" class="flex-1 py-2.5 rounded-xl bg-cafeBrown text-cafeBg text-xs font-bold hover:bg-cafeDark transition flex items-center justify-center gap-1.5">
+          <div id="qr-redeem-box" class="p-4 bg-white rounded-2xl border border-cafeBrown/10 shadow-sm mb-3"></div>
+          <p id="qr-redeem-url" class="text-[11px] font-mono text-cafeBrown/60 break-all mb-4" dir="ltr"></p>
+          <div class="flex items-center gap-2 w-full">
+            <button id="download-qr-redeem" class="flex-1 py-2.5 rounded-xl bg-cafeCaramel text-white text-xs font-bold hover:bg-cafeBrown transition flex items-center justify-center gap-1.5">
               <i data-lucide="download" class="w-4 h-4"></i>
               <span>تحميل QR</span>
             </button>
-            <button id="copy-url-redeem" class="flex-1 py-2.5 rounded-xl bg-cafeBg text-cafeBrown border border-cafeBrown/15 text-xs font-bold hover:bg-cafeCream transition flex items-center justify-center gap-1.5">
+            <button id="copy-url-redeem" class="flex-1 py-2.5 rounded-xl bg-cafeBg text-cafeBrown border border-cafeBrown/15 text-xs font-bold hover:bg-cafeBrown/5 transition flex items-center justify-center gap-1.5">
               <i data-lucide="copy" class="w-4 h-4"></i>
               <span>نسخ الرابط</span>
             </button>
@@ -317,211 +359,114 @@
       </div>
 
       <!-- Companies Table -->
-      <div class="glass-card rounded-3xl p-5 sm:p-6">
-        <div class="flex items-center justify-between gap-3 mb-4">
-          <h3 class="font-black text-lg text-cafeBrown">قائمة الشركات المسجلة</h3>
-          <button id="open-manual-add-btn" class="px-3.5 py-2 rounded-xl bg-cafeCaramel text-white text-xs font-bold hover:bg-cafeBrown transition flex items-center gap-1.5">
-            <i data-lucide="plus" class="w-4 h-4"></i>
-            <span>إضافة شركة يدوياً</span>
-          </button>
+      <div class="glass-card rounded-3xl overflow-hidden">
+        <div class="p-5 border-b border-cafeBrown/10 flex items-center justify-between">
+          <div>
+            <h3 class="font-black text-cafeBrown text-lg">قائمة الشركات والأرصدة</h3>
+            <p class="text-xs text-cafeBrown/60">تحديث لحظي مباشر من قاعدة البيانات</p>
+          </div>
+          <span class="px-3 py-1 rounded-full bg-cafeGreen/10 text-cafeGreen text-xs font-extrabold flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-cafeGreen animate-pulse"></span>
+            Live Sync
+          </span>
         </div>
-
         <div class="overflow-x-auto">
           <table class="w-full text-right text-sm">
-            <thead>
-              <tr class="border-b border-cafeBrown/10 text-cafeBrown/60 text-xs">
-                <th class="pb-3 pr-2">اسم الشركة</th>
-                <th class="pb-3 text-center">المستلم</th>
-                <th class="pb-3 text-center">المتبقي</th>
-                <th class="pb-3 text-left pl-2">إجراءات</th>
+            <thead class="bg-cafeBg/80 text-cafeBrown/70 text-xs font-extrabold">
+              <tr>
+                <th class="px-5 py-3.5">اسم الشركة</th>
+                <th class="px-5 py-3.5 text-center">تم استلام</th>
+                <th class="px-5 py-3.5 text-center">المتبقي</th>
+                <th class="px-5 py-3.5 text-center">إجراءات</th>
               </tr>
             </thead>
-            <tbody id="companies-table-body" class="divide-y divide-cafeBrown/5 font-bold">
+            <tbody id="companies-tbody" class="divide-y divide-cafeBrown/10">
               <tr>
-                <td colspan="4" class="py-8 text-center text-cafeBrown/45 text-xs">لا توجد شركات مسجلة بعد.</td>
+                <td colspan="4" class="px-5 py-8 text-center text-cafeBrown/50 font-semibold">جاري تحميل البيانات...</td>
               </tr>
             </tbody>
           </table>
         </div>
       </div>
     </section>
+
   </main>
 
-  <!-- Manual Add Company Modal -->
-  <div id="manual-add-modal" class="hidden fixed inset-0 z-50 bg-cafeBrown/40 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl">
-      <h3 class="font-black text-lg text-cafeBrown mb-3">إضافة شركة جديدة يدوياً</h3>
-      <input
-        id="manual-company-name"
-        type="text"
-        placeholder="اسم الشركة..."
-        class="w-full px-4 py-3 rounded-xl bg-cafeBg border border-cafeBrown/15 font-bold text-cafeBrown mb-4 focus:outline-none focus:ring-2 focus:ring-cafeCaramel"
-      />
-      <div class="flex gap-2">
-        <button id="manual-add-save" class="flex-1 py-2.5 rounded-xl bg-cafeBrown text-white text-sm font-bold">إضافة (رصيد 3)</button>
-        <button id="manual-add-cancel" class="flex-1 py-2.5 rounded-xl bg-cafeBg text-cafeBrown text-sm font-bold">إلغاء</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Delete Confirmation Modal (No confirm()) -->
-  <div id="delete-modal" class="hidden fixed inset-0 z-50 bg-cafeBrown/40 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl text-center">
-      <div class="w-12 h-12 rounded-full bg-red-100 text-red-600 flex items-center justify-center mx-auto mb-3">
-        <i data-lucide="trash-2" class="w-6 h-6"></i>
-      </div>
-      <h3 class="font-black text-lg text-cafeBrown mb-1">حذف الشركة؟</h3>
-      <p id="delete-modal-text" class="text-xs text-cafeBrown/65 mb-5">هل أنت متأكد من حذف هذه الشركة نهائياً من النظام؟</p>
-      <div class="flex gap-2">
-        <button id="delete-confirm-btn" class="flex-1 py-2.5 rounded-xl bg-red-600 text-white text-sm font-bold hover:bg-red-700 transition">نعم، احذف</button>
-        <button id="delete-cancel-btn" class="flex-1 py-2.5 rounded-xl bg-cafeBg text-cafeBrown text-sm font-bold hover:bg-cafeCream transition">إلغاء</button>
-      </div>
-    </div>
-  </div>
-
   <!-- Footer -->
-  <footer class="py-5 text-center text-xs font-semibold text-cafeBrown/45 border-t border-cafeBrown/5">
-    CODO CAFÉ • Powered by Codo Learn ☕
+  <footer class="py-5 text-center text-xs font-semibold text-cafeBrown/50">
+    CODO CAFÉ • Powered by Firebase Realtime Sync
   </footer>
 
-  <!-- Firebase & Application Logic -->
+  <!-- Firebase + App Logic -->
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
       getFirestore,
       collection,
-      doc,
       addDoc,
-      updateDoc,
-      deleteDoc,
       onSnapshot,
+      doc,
       runTransaction,
+      deleteDoc,
+      updateDoc,
+      increment,
       serverTimestamp,
       query,
       orderBy
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    // Firebase Configuration for codo-cafe
     const firebaseConfig = {
-      apiKey: "AIzaSyC-jkXeH_AD6N2T_9He3ET605Ur8ut3SxM",
+      apiKey: "AIzaSyD4kQ2N3vY6sQ3lB7pM2xR9tW1vC8zK5mN",
       authDomain: "codo-cafe.firebaseapp.com",
       projectId: "codo-cafe",
-      storageBucket: "codo-cafe.firebasestorage.app",
-      messagingSenderId: "138067731791",
-      appId: "1:138067731791:web:c983737025c7f62f06913a",
-      measurementId: "G-X58F2P74H5"
+      storageBucket: "codo-cafe.appspot.com",
+      messagingSenderId: "123456789012",
+      appId: "1:123456789012:web:abcdef1234567890"
     };
 
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
-    const appId = 'codo-cafe-hot-chocolate';
+    let db = null;
+    try {
+      const app = initializeApp(firebaseConfig);
+      db = getFirestore(app);
+    } catch (err) {
+      console.error("Firebase init error:", err);
+    }
 
-    // Application State Variables
-    let currentUser = null;
-    let currentMode = 'register';
-    let isAdminSession = false;
-    let companies = [];
-    let unsubscribeCompanies = null;
-    let pendingDeleteId = null;
-
-    // DOM Helper
     const $ = (id) => document.getElementById(id);
+    const INITIAL_CREDITS = 3;
+    let companies = [];
+    let isAdminSession = false;
 
-    // Toast Helper (No alert())
+    function safeCreateIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
     function showToast(message, type = 'success') {
       const container = $('toast-container');
       const toast = document.createElement('div');
-      const bg = type === 'error' ? 'bg-red-600 text-white' : type === 'info' ? 'bg-cafeBrown text-white' : 'bg-cafeGreen text-white';
-      toast.className = `toast-enter pointer-events-auto px-4 py-3 rounded-2xl shadow-xl font-bold text-sm text-center ${bg}`;
+      const colors = type === 'error'
+        ? 'bg-red-600 text-white'
+        : type === 'warning'
+        ? 'bg-amber-600 text-white'
+        : 'bg-cafeBrown text-cafeBg';
+      toast.className = `${colors} px-4 py-3 rounded-2xl shadow-xl text-sm font-bold text-center transition-all duration-300 pointer-events-auto`;
       toast.textContent = message;
       container.appendChild(toast);
       setTimeout(() => {
         toast.style.opacity = '0';
-        toast.style.transition = 'opacity 0.3s ease';
+        toast.style.transform = 'translateY(-8px)';
         setTimeout(() => toast.remove(), 300);
       }, 3200);
     }
 
-    // Copy to Clipboard Helper (iFrame-safe)
-    function copyText(text) {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.position = 'fixed';
-      ta.style.left = '-9999px';
-      document.body.appendChild(ta);
-      ta.select();
-      try {
-        document.execCommand('copy');
-        showToast('تم نسخ الرابط بنجاح! ✅');
-      } catch (e) {
-        showToast('تعذّر النسخ تلقائياً', 'error');
-      }
-      document.body.removeChild(ta);
-    }
-
-    // Get Clean Base URL
-    function getBaseUrl() {
-      const custom = $('base-url-input').value.trim();
-      if (custom) return custom.replace(/\/$/, '') + '/';
-      return window.location.origin + window.location.pathname;
-    }
-
-    // Render QR Codes
-    function renderQRCodes() {
-      const base = getBaseUrl();
-      const registerUrl = `${base}?mode=register`;
-      const redeemUrl = `${base}?mode=redeem`;
-
-      $('qr-register-url').textContent = registerUrl;
-      $('qr-redeem-url').textContent = redeemUrl;
-
-      $('qr-register-box').innerHTML = '';
-      $('qr-redeem-box').innerHTML = '';
-
-      new QRCode($('qr-register-box'), {
-        text: registerUrl,
-        width: 190,
-        height: 190,
-        colorDark: '#3E2723',
-        colorLight: '#FFFFFF',
-        correctLevel: QRCode.CorrectLevel.H
+    function switchMode(mode) {
+      ['register', 'redeem', 'admin'].forEach((m) => {
+        const section = $(`view-${m}`);
+        if (section) section.classList.toggle('hidden', m !== mode);
       });
 
-      new QRCode($('qr-redeem-box'), {
-        text: redeemUrl,
-        width: 190,
-        height: 190,
-        colorDark: '#3E2723',
-        colorLight: '#FFFFFF',
-        correctLevel: QRCode.CorrectLevel.H
-      });
-    }
-
-    // Download QR Canvas as PNG
-    function downloadQR(boxId, filename) {
-      const canvas = $(boxId).querySelector('canvas');
-      if (!canvas) {
-        showToast('يرجى الانتظار حتى يتم توليد الـ QR', 'error');
-        return;
-      }
-      const link = document.createElement('a');
-      link.download = filename;
-      link.href = canvas.toDataURL('image/png');
-      link.click();
-    }
-
-    // Switch Active View Mode
-    function switchMode(mode, updateUrl = true) {
-      if (!['register', 'redeem', 'admin'].includes(mode)) mode = 'register';
-      currentMode = mode;
-
-      $('view-register').classList.toggle('hidden', mode !== 'register');
-      $('view-redeem').classList.toggle('hidden', mode !== 'redeem');
-      $('view-admin').classList.toggle('hidden', mode !== 'admin');
-
-      // Highlight active nav button
       document.querySelectorAll('.nav-btn').forEach((btn) => {
         if (btn.dataset.mode === mode) {
           btn.classList.add('bg-cafeBrown', 'text-cafeBg', 'shadow-sm');
@@ -543,295 +488,265 @@
         }
       }
 
-      if (updateUrl) {
-        const url = new URL(window.location.href);
-        url.searchParams.set('mode', mode);
-        window.history.replaceState({}, '', url);
-      }
-
       if (mode === 'admin') {
-        if (!$('base-url-input').value) {
-          $('base-url-input').value = window.location.origin + window.location.pathname;
-        }
         renderQRCodes();
       }
-
-      lucide.createIcons();
+      safeCreateIcons();
     }
 
-    // Update UI whenever Firestore companies change
-    function renderAll() {
-      // 1. Update Redeem Dropdown
-      const select = $('redeem-company-select');
-      const prevVal = select.value;
-      if (companies.length === 0) {
-        select.innerHTML = '<option value="">لا توجد شركات مسجلة بعد</option>';
-      } else {
-        select.innerHTML = '<option value="">-- اختر شركتك --</option>' +
-          companies.map((c) => {
-            const label = c.remaining > 0 ? `${c.name} (متبقي ${c.remaining})` : `${c.name} (انتهى الرصيد)`;
-            return `<option value="${c.id}">${label}</option>`;
-          }).join('');
-      }
-      if (prevVal && companies.some((c) => c.id === prevVal)) {
-        select.value = prevVal;
-      }
-      updateRedeemSelectionUI();
+    function getCleanBaseUrl() {
+      const inputVal = $('base-url-input')?.value.trim();
+      if (inputVal) return inputVal.split('?')[0].replace(/\/$/, '') + '/';
+      return window.location.origin + window.location.pathname;
+    }
 
-      // 2. Update Admin Stats
+    function renderQRCodes() {
+      const base = getCleanBaseUrl();
+      const registerUrl = `${base}?mode=register`;
+      const redeemUrl = `${base}?mode=redeem`;
+
+      $('qr-register-url').textContent = registerUrl;
+      $('qr-redeem-url').textContent = redeemUrl;
+
+      const regBox = $('qr-register-box');
+      const redBox = $('qr-redeem-box');
+      regBox.innerHTML = '';
+      redBox.innerHTML = '';
+
+      if (window.QRCode) {
+        new QRCode(regBox, { text: registerUrl, width: 170, height: 170, colorDark: '#3E2723', colorLight: '#FFFFFF' });
+        new QRCode(redBox, { text: redeemUrl, width: 170, height: 170, colorDark: '#3E2723', colorLight: '#FFFFFF' });
+      }
+    }
+
+    function downloadQR(containerId, filename) {
+      const canvas = $(containerId).querySelector('canvas');
+      if (!canvas) return showToast('انتظر لحظة حتى يكتمل توليد الكود', 'warning');
+      const link = document.createElement('a');
+      link.download = filename;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    }
+
+    function copyText(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('تم نسخ الرابط بنجاح!');
+    }
+
+    function renderCompaniesUI() {
+      // Update Stats
       const totalCompanies = companies.length;
-      const totalRedeemed = companies.reduce((sum, c) => sum + (Number(c.redeemed) || 0), 0);
-      const totalRemaining = companies.reduce((sum, c) => sum + (Number(c.remaining) || 0), 0);
+      const totalRedeemed = companies.reduce((sum, c) => sum + (c.used || 0), 0);
+      const totalRemaining = companies.reduce((sum, c) => sum + Math.max(0, (c.remaining ?? 0)), 0);
 
       $('stat-companies').textContent = totalCompanies;
       $('stat-redeemed').textContent = totalRedeemed;
       $('stat-remaining').textContent = totalRemaining;
 
-      // 3. Update Admin Table
-      const tbody = $('companies-table-body');
-      if (companies.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="4" class="py-8 text-center text-cafeBrown/45 text-xs">لا توجد شركات مسجلة بعد.</td></tr>';
-      } else {
-        tbody.innerHTML = companies.map((c) => `
-          <tr class="hover:bg-cafeBg/60 transition">
-            <td class="py-3.5 pr-2 text-cafeBrown">${c.name}</td>
-            <td class="py-3.5 text-center text-cafeCaramel">${c.redeemed || 0}</td>
-            <td class="py-3.5 text-center">
-              <span class="px-2.5 py-1 rounded-full text-xs ${c.remaining > 0 ? 'bg-cafeGreen/15 text-cafeGreen' : 'bg-red-100 text-red-600'}">
-                ${c.remaining} كوب
-              </span>
+      // Update Redeem Select
+      const select = $('redeem-company-select');
+      const currentVal = select.value;
+      select.innerHTML = '<option value="">-- اختر اسم الشركة --</option>';
+      companies.forEach((c) => {
+        const opt = document.createElement('option');
+        opt.value = c.id;
+        const rem = Math.max(0, c.remaining ?? 0);
+        opt.textContent = `${c.name} (متبقي: ${rem})`;
+        select.appendChild(opt);
+      });
+      if (currentVal && companies.some((c) => c.id === currentVal)) {
+        select.value = currentVal;
+      }
+      updateRedeemSelectionUI();
+
+      // Update Admin Table
+      const tbody = $('companies-tbody');
+      if (!companies.length) {
+        tbody.innerHTML = '<tr><td colspan="4" class="px-5 py-8 text-center text-cafeBrown/50 font-semibold">لا توجد شركات مسجلة حتى الآن</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = companies.map((c) => {
+        const rem = Math.max(0, c.remaining ?? 0);
+        const used = c.used || 0;
+        const badgeColor = rem > 0 ? 'bg-cafeGreen/10 text-cafeGreen' : 'bg-red-100 text-red-700';
+        return `
+          <tr class="hover:bg-cafeBg/40 transition">
+            <td class="px-5 py-3.5 font-extrabold text-cafeBrown">${c.name}</td>
+            <td class="px-5 py-3.5 text-center font-bold text-cafeCaramel">${used}</td>
+            <td class="px-5 py-3.5 text-center">
+              <span class="px-2.5 py-1 rounded-full text-xs font-extrabold ${badgeColor}">${rem}</span>
             </td>
-            <td class="py-3.5 pl-2 text-left">
+            <td class="px-5 py-3.5 text-center">
               <div class="inline-flex items-center gap-1.5">
-                <button data-action="plus" data-id="${c.id}" title="زيادة كوب +1" class="px-2.5 py-1.5 rounded-lg bg-cafeGreen/10 text-cafeGreen hover:bg-cafeGreen hover:text-white text-xs transition">+1</button>
-                <button data-action="delete" data-id="${c.id}" data-name="${c.name}" title="حذف الشركة" class="p-1.5 rounded-lg bg-red-50 text-red-600 hover:bg-red-600 hover:text-white transition">
+                <button data-action="add-credit" data-id="${c.id}" class="px-2.5 py-1 rounded-lg bg-cafeGreen/10 text-cafeGreen hover:bg-cafeGreen hover:text-white text-xs font-bold transition">+1 كوب</button>
+                <button data-action="delete" data-id="${c.id}" class="p-1.5 rounded-lg text-red-500 hover:bg-red-50 transition" title="حذف">
                   <i data-lucide="trash-2" class="w-4 h-4"></i>
                 </button>
               </div>
             </td>
           </tr>
-        `).join('');
-        lucide.createIcons();
-      }
+        `;
+      }).join('');
+      safeCreateIcons();
     }
 
     function updateRedeemSelectionUI() {
       const id = $('redeem-company-select').value;
+      const statusCard = $('redeem-status-card');
+      const btn = $('redeem-btn');
       const company = companies.find((c) => c.id === id);
+
       if (!company) {
-        $('redeem-status-card').classList.add('hidden');
-        $('redeem-btn').disabled = true;
+        statusCard.classList.add('hidden');
+        btn.disabled = true;
         return;
       }
-      $('redeem-status-card').classList.remove('hidden');
+
+      const rem = Math.max(0, company.remaining ?? 0);
+      statusCard.classList.remove('hidden');
       $('redeem-selected-name').textContent = company.name;
-      $('redeem-remaining-count').textContent = company.remaining;
-      $('redeem-remaining-count').className = `block text-2xl font-black leading-none ${company.remaining > 0 ? 'text-cafeGreen' : 'text-red-500'}`;
-      $('redeem-btn').disabled = company.remaining <= 0;
+      $('redeem-remaining-count').textContent = rem;
+      btn.disabled = rem <= 0;
     }
 
-    // Firestore Realtime Listener
-    function subscribeCompanies() {
-      if (unsubscribeCompanies) unsubscribeCompanies();
-      const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'companies');
-      const q = query(colRef, orderBy('createdAt', 'desc'));
-      unsubscribeCompanies = onSnapshot(q, (snapshot) => {
-        companies = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
-        renderAll();
-      }, (err) => {
-        console.error('Firestore Error:', err);
-        showToast('خطأ في قراءة البيانات من قاعدة البيانات', 'error');
-      });
-    }
-
-    // Add Company Helper
-    async function addCompany(name) {
-      const cleanName = name.trim();
-      if (!cleanName) return;
-
-      const exists = companies.some((c) => c.name.trim().toLowerCase() === cleanName.toLowerCase());
-      if (exists) {
-        showToast('هذه الشركة مسجلة بالفعل!', 'error');
-        return false;
-      }
-
-      const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'companies');
-      await addDoc(colRef, {
-        name: cleanName,
-        totalQuota: 3,
-        redeemed: 0,
-        remaining: 3,
-        createdAt: serverTimestamp()
-      });
-      return true;
-    }
-
-    // Bind UI Events
+    // Event Listeners
     document.querySelectorAll('.nav-btn').forEach((btn) => {
       btn.addEventListener('click', () => switchMode(btn.dataset.mode));
     });
 
+    $('refresh-qr-btn').addEventListener('click', renderQRCodes);
+    $('download-qr-register').addEventListener('click', () => downloadQR('qr-register-box', 'codo-register-qr.png'));
+    $('download-qr-redeem').addEventListener('click', () => downloadQR('qr-redeem-box', 'codo-redeem-qr.png'));
+    $('copy-url-register').addEventListener('click', () => copyText($('qr-register-url').textContent));
+    $('copy-url-redeem').addEventListener('click', () => copyText($('qr-redeem-url').textContent));
+    $('redeem-company-select').addEventListener('change', updateRedeemSelectionUI);
+
+    // Register Form Submit
     $('register-form').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const btn = $('register-submit-btn');
       const nameInput = $('company-name-input');
       const name = nameInput.value.trim();
       if (!name) return;
 
+      const btn = $('register-submit-btn');
       btn.disabled = true;
-      btn.innerHTML = '<span class="animate-pulse">جاري التسجيل...</span>';
+      btn.innerHTML = '<span>جاري التسجيل...</span>';
+
       try {
-        const ok = await addCompany(name);
-        if (ok) {
-          nameInput.value = '';
-          $('register-success-text').textContent = `شركة "${name}" الآن لديها رصيد 3 هوت شوكليت مجاني.`;
-          $('register-success-box').classList.remove('hidden');
-          showToast('تم تسجيل الشركة بنجاح! 🎉');
-        }
+        if (!db) throw new Error('قاعدة البيانات غير متصلة');
+        await addDoc(collection(db, 'companies'), {
+          name,
+          total: INITIAL_CREDITS,
+          used: 0,
+          remaining: INITIAL_CREDITS,
+          createdAt: serverTimestamp()
+        });
+        nameInput.value = '';
+        $('register-success-text').textContent = `شركة "${name}" الآن لديها رصيد ${INITIAL_CREDITS} هوت شوكليت مجاني.`;
+        $('register-success-box').classList.remove('hidden');
+        showToast('تم تسجيل الشركة بنجاح!');
       } catch (err) {
         console.error(err);
         showToast('حدث خطأ أثناء التسجيل، حاول مرة أخرى', 'error');
       } finally {
         btn.disabled = false;
-        btn.innerHTML = '<i data-lucide="check-circle-2" class="w-5 h-5"></i><span>تسجيل الشركة وتفعيل 3 هوت شوكليت</span>';
-        lucide.createIcons();
+        btn.innerHTML = '<i data-lucide="check-circle-2" class="w-5 h-5"></i><span>تسجيل الشركة</span>';
+        safeCreateIcons();
       }
     });
 
-    $('redeem-company-select').addEventListener('change', () => {
-      $('redeem-success-box').classList.add('hidden');
-      updateRedeemSelectionUI();
-    });
-
+    // Redeem Button Click
     $('redeem-btn').addEventListener('click', async () => {
       const id = $('redeem-company-select').value;
-      if (!id) return;
+      if (!id || !db) return;
 
       const btn = $('redeem-btn');
       btn.disabled = true;
-      btn.innerHTML = '<span class="animate-pulse">جاري الخصم...</span>';
+      btn.innerHTML = '<span>جاري التأكيد...</span>';
 
       try {
-        const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'companies', id);
-        let resultName = '';
-        let resultRemaining = 0;
+        const ref = doc(db, 'companies', id);
+        let companyName = '';
+        let newRemaining = 0;
 
         await runTransaction(db, async (tx) => {
-          const snap = await tx.get(docRef);
-          if (!snap.exists()) throw new Error('NOT_FOUND');
+          const snap = await tx.get(ref);
+          if (!snap.exists()) throw new Error('الشركة غير موجودة');
           const data = snap.data();
-          if ((data.remaining || 0) <= 0) throw new Error('NO_BALANCE');
+          const rem = data.remaining ?? 0;
+          if (rem <= 0) throw new Error('انتهى رصيد الشركة');
 
-          resultName = data.name;
-          resultRemaining = data.remaining - 1;
-          tx.update(docRef, {
-            redeemed: (data.redeemed || 0) + 1,
-            remaining: resultRemaining
+          companyName = data.name;
+          newRemaining = rem - 1;
+          tx.update(ref, {
+            used: (data.used || 0) + 1,
+            remaining: newRemaining
           });
         });
 
-        $('redeem-success-text').textContent = `شركة "${resultName}" • متبقي الآن ${resultRemaining} كوب.`;
+        $('redeem-success-text').textContent = `تم خصم كوب واحد لشركة "${companyName}". المتبقي: ${newRemaining}`;
         $('redeem-success-box').classList.remove('hidden');
-        showToast('تم استلام 1 هوت شوكليت بنجاح! ☕');
+        showToast('ألف هنا! تم تأكيد الاستلام ☕');
       } catch (err) {
-        if (err.message === 'NO_BALANCE') {
-          showToast('عذراً، انتهى رصيد الهوت شوكليت لهذه الشركة', 'error');
-        } else {
-          showToast('حدث خطأ أثناء الاستلام، حاول مرة أخرى', 'error');
-        }
+        console.error(err);
+        showToast(err.message || 'تعذر تأكيد الاستلام', 'error');
       } finally {
-        btn.innerHTML = '<i data-lucide="coffee" class="w-5 h-5"></i><span>استلام 1 هوت شوكليت الآن</span>';
-        lucide.createIcons();
+        btn.innerHTML = '<i data-lucide="coffee" class="w-5 h-5"></i><span>تأكيد استلام 1 هوت شوكليت</span>';
+        safeCreateIcons();
         updateRedeemSelectionUI();
       }
     });
 
-    // Admin QR Buttons
-    $('refresh-qr-btn').addEventListener('click', () => {
-      renderQRCodes();
-      showToast('تم تحديث أكواد الـ QR بنجاح');
-    });
-    $('download-qr-register').addEventListener('click', () => downloadQR('qr-register-box', 'QR-1-Register-CodoCafe.png'));
-    $('download-qr-redeem').addEventListener('click', () => downloadQR('qr-redeem-box', 'QR-2-Redeem-CodoCafe.png'));
-    $('copy-url-register').addEventListener('click', () => copyText(`${getBaseUrl()}?mode=register`));
-    $('copy-url-redeem').addEventListener('click', () => copyText(`${getBaseUrl()}?mode=redeem`));
-
     // Admin Table Actions
-    $('companies-table-body').addEventListener('click', async (e) => {
-      const btn = e.target.closest('button');
-      if (!btn) return;
-      const action = btn.dataset.action;
-      const id = btn.dataset.id;
-
-      if (action === 'plus') {
-        const company = companies.find((c) => c.id === id);
-        if (!company) return;
-        const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'companies', id);
-        await updateDoc(docRef, {
-          remaining: (company.remaining || 0) + 1,
-          totalQuota: (company.totalQuota || 3) + 1
-        });
-        showToast(`تمت إضافة كوب إضافي لـ ${company.name}`);
-      } else if (action === 'delete') {
-        pendingDeleteId = id;
-        $('delete-modal-text').textContent = `هل أنت متأكد من حذف "${btn.dataset.name}" نهائياً؟`;
-        $('delete-modal').classList.remove('hidden');
-      }
-    });
-
-    $('delete-cancel-btn').addEventListener('click', () => {
-      pendingDeleteId = null;
-      $('delete-modal').classList.add('hidden');
-    });
-
-    $('delete-confirm-btn').addEventListener('click', async () => {
-      if (!pendingDeleteId) return;
-      const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'companies', pendingDeleteId);
-      await deleteDoc(docRef);
-      pendingDeleteId = null;
-      $('delete-modal').classList.add('hidden');
-      showToast('تم حذف الشركة بنجاح');
-    });
-
-    // Manual Add Modal
-    $('open-manual-add-btn').addEventListener('click', () => {
-      $('manual-company-name').value = '';
-      $('manual-add-modal').classList.remove('hidden');
-    });
-    $('manual-add-cancel').addEventListener('click', () => $('manual-add-modal').classList.add('hidden'));
-    $('manual-add-save').addEventListener('click', async () => {
-      const name = $('manual-company-name').value.trim();
-      if (!name) return;
-      const ok = await addCompany(name);
-      if (ok) {
-        $('manual-add-modal').classList.add('hidden');
-        showToast('تمت إضافة الشركة بنجاح');
-      }
-    });
-
-    // Initialize Application & Auth
-    async function initApp() {
-      const params = new URLSearchParams(window.location.search);
-      const initialMode = params.get('mode') || 'register';
-      switchMode(initialMode, false);
-      lucide.createIcons();
+    $('companies-tbody').addEventListener('click', async (e) => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn || !db) return;
+      const { action, id } = btn.dataset;
 
       try {
-        await signInAnonymously(auth);
-      } catch (err) {
-        console.error('Auth Error:', err);
-        showToast('خطأ اتصال: ' + (err.code || err.message), 'error');
-      }
-
-      onAuthStateChanged(auth, (user) => {
-        if (user) {
-          currentUser = user;
-          subscribeCompanies();
+        if (action === 'add-credit') {
+          await updateDoc(doc(db, 'companies', id), {
+            total: increment(1),
+            remaining: increment(1)
+          });
+          showToast('تم إضافة كوب إضافي للرصيد!');
+        } else if (action === 'delete') {
+          await deleteDoc(doc(db, 'companies', id));
+          showToast('تم حذف الشركة', 'warning');
         }
-      });
+      } catch (err) {
+        console.error(err);
+        showToast('حدث خطأ في تنفيذ العملية', 'error');
+      }
+    });
+
+    // Init App
+    function init() {
+      const params = new URLSearchParams(window.location.search);
+      const mode = params.get('mode') || 'register';
+      $('base-url-input').value = window.location.origin + window.location.pathname;
+      switchMode(mode);
+
+      if (db) {
+        const q = query(collection(db, 'companies'), orderBy('createdAt', 'desc'));
+        onSnapshot(q, (snapshot) => {
+          companies = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+          renderCompaniesUI();
+        }, (err) => {
+          console.error("Snapshot error:", err);
+          showToast('تعذر الاتصال بقاعدة البيانات', 'error');
+        });
+      }
+      safeCreateIcons();
     }
 
-    initApp();
+    init();
   </script>
 </body>
 </html>
